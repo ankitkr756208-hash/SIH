@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Authority Dashboard - Real-Time Tracking</title>
+  <style>
+    /* --- Core Styles from your new landing page --- */
+    :root {
+      --bg1: #ebf8ff;
+      --bg2: #dbeafe;
+      --card-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+    }
+
+    /* --- Navbar Styles (Adapted for new theme) --- */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--primary-dark);
+      color: white;
+      padding: 15px 30px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    .navbar-brand h1 {
+      margin: 0;
+      font-size: 1.6em;
+    }
+    .navbar-links {
+      list-style: none; margin: 0; padding: 0; display: flex; gap: 25px;
+    }
+    .navbar-links a {
+      color: white; text-decoration: none; font-size: 1.1em; padding: 10px 18px;
+      border-radius: 6px; transition: background-color 0.3s ease;
+    }
+    .navbar-links a:hover, .navbar-links a.active {
+      background-color: var(--primary);
+    }
+
+    /* --- Main Content & Container --- */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .container h2.dashboard-title {
+      margin: 0 0 24px;
+      color: var(--primary-dark);
+      font-size: 2.25rem;
+    }
+    
+    /* --- Grid Layout for Cards --- */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 28px;
+    }
+    
+    /* --- New Card Styles with Advanced Hover --- */
+    .card {
+      position: relative;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 26px;
+      overflow: hidden;
+      text-align: left;
+      transform-style: preserve-3d;
+      transition: transform 350ms ease, box-shadow 350ms ease;
+      box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
+    }
+
+    /* This is the hover property you requested */
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 18px 40px rgba(14, 30, 60, 0.12);
+    }
+
+    .card .icon {
+      font-size: 2rem;
+      float: right;
+      margin-top: -5px;
+      transition: transform 350ms ease;
+    }
+
+    .card:hover .icon {
+      transform: rotate(-8deg) scale(1.1);
+    }
+    
+    .card .bus-id {
+      margin: 0;
+      font-size: 1.6rem;
+      color: #0f172a;
+    }
+
+    .card .data-point {
+      color: var(--muted);
+      margin: 10px 0 0;
+      font-size: 1rem;
+    }
+    .card .data-point strong {
+      color: #333;
+    }
+
+    .card .accent {
+      position: absolute;
+      right: -40px; top: -40px;
+      width: 140px; height: 140px;
+      background: radial-gradient(circle at 30% 30%, rgba(37, 99, 235, 0.1), transparent 40%);
+      transform: rotate(25deg);
+      filter: blur(8px);
+      pointer-events: none;
+      transition: opacity 300ms ease;
+      opacity: 0;
+    }
+    .card:hover .accent { opacity: 1; }
+
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <h1>Authority Control</h1>
+    </div>
+    <ul class="navbar-links">
+      <li><a href="#" class="active">Dashboard</a></li>
+      <li><a href="passenger.html">Live Map</a></li>
+      <li><a href="#">Alerts</a></li>
+      <li><a href="#">Reports</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h2 class="dashboard-title">Real-Time Bus Status</h2>
+    <div class="grid" id="busContainer">
+      </div>
+  </main>
+
+  <script>
+    function loadData() {
+      const data = JSON.parse(localStorage.getItem('busLocations') || "{}");
+      const container = document.getElementById('busContainer');
+      container.innerHTML = ''; 
+
+      if (Object.keys(data).length === 0) {
+        container.innerHTML = '<p>Awaiting real-time bus data...</p>';
+        return;
+      }
+      
+      for (const bus in data) {
+        const { lat, lng, time } = data[bus];
+        const cardHTML = `
+          <div class="card">
+            <div class="accent"></div>
+            <div class="icon" aria-hidden>🚍</div>
+            <h3 class="bus-id">${bus}</h3>
+            <p class="data-point"><strong>Latitude:</strong> ${lat.toFixed(5)}</p>
+            <p class="data-point"><strong>Longitude:</strong> ${lng.toFixed(5)}</p>
+            <p class="data-point"><strong>Last Update:</strong> ${new Date(time).toLocaleTimeString()}</p>
+          </div>
+        `;
+        container.innerHTML += cardHTML;
+      }
+    }
+    
+    // Refresh data every 3 seconds
+    setInterval(loadData, 3000);
+    
+    // --- For Demonstration: Adds fake data to localStorage ---
+    function setupDemoData() {
+      const demoData = {
+        'BUS-101': { lat: 28.6139, lng: 77.2090, time: Date.now() },
+        'BUS-204': { lat: 28.5355, lng: 77.3910, time: Date.now() - 5000 },
+        'BUS-330': { lat: 28.7041, lng: 77.1025, time: Date.now() - 10000 },
+        'BUS-452': { lat: 28.4595, lng: 77.0266, time: Date.now() - 15000 },
+        'BUS-511': { lat: 28.6275, lng: 77.0815, time: Date.now() - 20000 },
+        'BUS-680': { lat: 28.6538, lng: 77.2228, time: Date.now() - 25000 }
+      };
+      localStorage.setItem('busLocations', JSON.stringify(demoData));
+      loadData(); // Initial load
+    }
+    setupDemoData();
+    
+
+  
+  </script>
+
+</body>
+</html>
